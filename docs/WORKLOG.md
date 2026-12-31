@@ -5,6 +5,66 @@
 
 ---
 
+## 2026-12-31 — 전체 의존성 최신화 (2.1.0)
+
+### 작업 내용
+
+- 소유자 요청: 전체 라이브러리를 현재 기준 최신으로 + 필요 시 마이그레이션.
+  서버도 Node 26으로 올릴 예정이라 **Node 26 기준**으로 작업 (로컬 v26.13.1).
+- nuxt-data-visualizer 세션과 병행 진행 — breaking change 조사 결과와 실측
+  함정을 양방향 공유 (아래 결정 사항의 2건은 visualizer 측 실측에서 받음).
+- 루트·spa 모든 의존성 latest (sass-embedded만 1.x 최신 — 아래). 메이저:
+  Vite 8·Vuetify 4·Pinia 4·vue-router 5·Express 5·ESLint 10·Prettier 3·
+  cross-env 10·globals 17. `npm audit fix`로 전이 취약점 0건.
+- 검증: v3 빌드(업그레이드 전)를 보관해 기준선 서버로 띄우고, 같은 출처 iframe
+  으로 4페이지(/·/portfolio·/en·/nope) × 4폭(1440·1100·800·400)의 전체 요소
+  computed style·박스 좌표를 덤프 → 기계 비교를 반복하며 복원. 최종 텍스트·
+  박스 차이 0 (잔여는 0px 그림자 표기·박스 동일한 grid→flex 등 비가시 항목과
+  파랄랙스 애니메이션 시점뿐). 모바일 툴바 메뉴 팝업도 기준선과 동일 확인.
+  런타임: 직접 진입·클라이언트 내비게이션(레이더 차트)·로케일 전환 콘솔 에러 0.
+  Express 5 서버: /status·SPA 폴백·자산 404·`/foo.bar` 폴백 curl 실측 정상.
+
+### 결정 사항 (배경)
+
+- **sass-embedded는 1.x 유지**: Vite 8.4.6 peer가 `^1.70.0`이라 2.x는 범위 밖
+  (visualizer 세션도 동일 판단).
+- **Express 5는 코드 변경 없음**: 문자열 경로 문법만 바뀌었고(`/*`→`/*splat`)
+  우리 폴백은 RegExp 객체 라우트라 영향 없음 — curl로 전 케이스 재확인.
+- **Vite 8 청크 분할**: `manualChunks`(deprecated)를 `codeSplitting.groups`로
+  이전. 그룹은 기본적으로 의존성을 재귀 수집해 vendor-chart가 vue까지
+  끌어감(초기 로드에 끼어듦) → 처음엔 `includeDependenciesRecursively: false`로
+  해결했으나, visualizer 세션에서 이 옵션이 **청크 실행 순서를 깨 런타임 백지**
+  를 낸 실측이 있어 vue 코어(vue·@vue/*)를 최우선 그룹으로 분리하는 방식으로
+  교체. (레이더 차트가 홈에 있어 vendor-chart preload는 기존과 동일 — 의도.)
+- **Vuetify 4 레이어 순서 역전 결함**: Sass configFile을 쓰면 vuetify/styles는
+  index.css, 컴포넌트 CSS는 vendor.css로 갈리는데 vendor.css가 먼저 로드돼
+  `@layer vuetify-components`가 코어보다 먼저 등장 → 리셋이 컴포넌트를 이기는
+  순서가 됨. 공식 권장대로 index.html 인라인(번들 밖)에서 순서 선 선언.
+- **compat.css를 레이어 안으로**: v4는 유틸리티 !important를 레이어로 대체 →
+  레이어 밖 compat 규칙이 pa-0 같은 유틸리티까지 이기게 됨. v3 우선순위
+  (컴포넌트 < compat < 유틸리티)를 `vuetify-overrides`로 재현.
+- **MD2 타이포 클래스는 CSS로**: 공식 typography-migration의 Sass `$utilities`
+  방식은 클래스를 유틸리티 레이어에 생성 → v3에서 컴포넌트에 지던 행간까지
+  이김(v-list-item-title.text-h5 36px→32px 실측). v3 dist 원문 값을
+  `vuetify-core.base`에 두어 크기·자간(!important)만 이기게 함 (visualizer와 동일
+  결론). 컴포넌트 타이포 Sass 변수(버튼·카드 등)는 공식 블록대로 settings.scss.
+- **v3 브레이크포인트 복원**: v4 기본(md 840·lg 1145)이면 1100~1280px 구간에서
+  홈 2단 레이아웃 등이 달라짐 → Sass `$grid-breakpoints` + JS thresholds 동일 값.
+  컨테이너 max-width는 v4 공식(브레이크포인트 × 0.9375 내림)이 v3 값과 같아짐.
+- **그림자는 사용 컴포넌트만 v3 원문으로**: v4는 2겹 MD3 그림자 + 컴포넌트 기본
+  단계도 변경(버튼 2→1)이라 Sass 맵으로 재현 불가. 버튼(평상/hover/active)·
+  app-bar·메뉴·`elevation-0/5`만 복원 (다른 단계 사용 시 공식 문서 값 추가).
+- **Prettier 3 포맷**: 기존 2파일이 v3 규칙상 재포맷 대상(긴 속성 줄바꿈·
+  다중 text-shadow) → 동작 무변경 포맷만 적용해 `prettier --check` 통과 유지.
+
+### 후속 작업 (TODO)
+
+- [ ] 소유자 승인 후 커밋·푸시·`v2.1.0` 태그
+- [ ] 서버 Node 26 업그레이드 후 배포 (서버 가이드: `G:\Work\joonsang\server\`
+  — 공개 저장소 밖 관리 규칙). Node 25+ 공식 바이너리는 `libatomic` 런타임 필요.
+- [ ] (선택) `v-row` align/justify props → 클래스 이전 — v4.4에서도 props 동작
+  확인돼 이번엔 유지 (6곳)
+
 ## 2026-08-03 — Codex 교차검증 Round 1 (마이그레이션 완성도)
 
 ### 작업 내용

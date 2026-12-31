@@ -8,106 +8,421 @@
  *
  * 선택자에 .v-application 접두 = 특이도 상향 — vuetify 컴포넌트 CSS(autoImport)가
  * 이 파일보다 늦게 적재되면 동일 특이도 규칙이 무효화되는 것을 방지한다.
+ *
+ * Vuetify 4 (CSS 캐스케이드 레이어 상시 사용) 대응:
+ * - 레이어 밖(unlayered) 규칙은 모든 Vuetify 레이어를 이긴다. v3에서는 유틸리티
+ *   클래스(pa-0·ma-0 등 !important)가 이 파일보다 우선했으므로, 본문 전체를
+ *   vuetify-overrides 레이어(컴포넌트 다음·유틸리티 이전)에 넣어 v3 우선순위
+ *   (컴포넌트 < compat < 유틸리티)를 그대로 재현한다.
+ * - v4는 전역 리셋(* { margin:0; padding:0 } 등)을 제거했다 → v3 리셋 중 v4에
+ *   없는 규칙만 vuetify-core.reset 레이어에 복원한다 (v3 빌드 dist CSS 발췌).
+ * 레이어 순서는 vuetify/styles(main.js에서 먼저 import)가 선언한다.
  */
 
-/* v2 문단 기본 여백 — v3 리셋은 p 마진 0 (v2: .v-application p { margin-bottom: 16px }) */
-.v-application p {
-  margin-bottom: 16px;
+/* ---------------------------------------------------------------------------
+ * v3 리셋 복원 — v4 reset 레이어에서 빠진 규칙 (v3 vendor CSS 원문 그대로)
+ * ------------------------------------------------------------------------- */
+@layer vuetify-core.reset {
+  html {
+    overflow-y: scroll;
+    word-break: normal;
+  }
+
+  * {
+    padding: 0;
+    margin: 0;
+  }
+
+  hr {
+    overflow: visible;
+    height: 0;
+  }
+
+  small {
+    font-size: 80%;
+  }
+
+  b,
+  strong {
+    font-weight: bolder;
+  }
+
+  textarea {
+    overflow: auto;
+    resize: vertical;
+  }
+
+  button {
+    overflow: visible;
+  }
+
+  button,
+  select {
+    text-transform: none;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    background-color: transparent;
+    border-style: none;
+  }
+
+  select {
+    -moz-appearance: none;
+    -webkit-appearance: none;
+  }
+
+  img {
+    border-style: none;
+  }
 }
 
 /* ---------------------------------------------------------------------------
- * v-card-title: v2는 여러 줄 줄바꿈(flex wrap + word-break) + 패딩 16px,
- * v3는 한 줄 말줄임(nowrap + ellipsis) + 패딩 8px 16px + line-height 1.6.
- * 포트폴리오 카드 타이틀(이미지 오버레이 포함)·About 카드 타이틀 격차의 직접 원인.
+ * v3 타이포 클래스 복원 — v4는 MD2 클래스(text-h5·text-subtitle-1·text-overline·
+ * text-body-1 등)를 생성하지 않는다 (MD3 text-headline-* 등으로 개명·값 변경).
+ * 템플릿 클래스명은 원본 그대로 두고 v3 빌드 dist CSS 원문 값으로 정의한다.
+ * 레이어를 vuetify-core(최하위)에 두는 이유 = v3 우선순위 재현:
+ *  - 일반 선언(font-weight·line-height·font-family)은 컴포넌트·헬퍼에 진다
+ *    (v-list-item-title.text-h5의 행간, font-weight-light 등)
+ *  - !important 선언(크기·자간·대소문자)은 이른 레이어일수록 강해 모두 이긴다
  * ------------------------------------------------------------------------- */
-.v-application .v-card-title {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  white-space: normal;
-  overflow: visible;
-  text-overflow: clip;
-  hyphens: none;
-  word-break: break-all;
-  line-height: 2rem;
-  padding: 16px;
-}
+@layer vuetify-core.base {
+  .text-h1 {
+    font-size: 6rem !important;
+    font-weight: 300;
+    line-height: 1;
+    letter-spacing: -0.015625em !important;
+    font-family: Roboto, sans-serif;
+    text-transform: none !important;
+  }
 
-/* v-card-text: v2 행간 1.375rem·자간 .00714em (v3: 행간 상속·자간 .01785em) */
-.v-application .v-card-text {
-  line-height: 1.375rem;
-  letter-spacing: 0.0071428571em;
+  .text-h2 {
+    font-size: 3.75rem !important;
+    font-weight: 300;
+    line-height: 1;
+    letter-spacing: -0.0083333333em !important;
+    font-family: Roboto, sans-serif;
+    text-transform: none !important;
+  }
+
+  .text-h3 {
+    font-size: 3rem !important;
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: normal !important;
+    font-family: Roboto, sans-serif;
+    text-transform: none !important;
+  }
+
+  .text-h4 {
+    font-size: 2.125rem !important;
+    font-weight: 400;
+    line-height: 1.175;
+    letter-spacing: 0.0073529412em !important;
+    font-family: Roboto, sans-serif;
+    text-transform: none !important;
+  }
+
+  .text-h5 {
+    font-size: 1.5rem !important;
+    font-weight: 400;
+    line-height: 1.333;
+    letter-spacing: normal !important;
+    font-family: Roboto, sans-serif;
+    text-transform: none !important;
+  }
+
+  .text-h6 {
+    font-size: 1.25rem !important;
+    font-weight: 500;
+    line-height: 1.6;
+    letter-spacing: 0.0125em !important;
+    font-family: Roboto, sans-serif;
+    text-transform: none !important;
+  }
+
+  .text-subtitle-1 {
+    font-size: 1rem !important;
+    font-weight: 400;
+    line-height: 1.75;
+    letter-spacing: 0.009375em !important;
+    font-family: Roboto, sans-serif;
+    text-transform: none !important;
+  }
+
+  .text-subtitle-2 {
+    font-size: 0.875rem !important;
+    font-weight: 500;
+    line-height: 1.6;
+    letter-spacing: 0.0071428571em !important;
+    font-family: Roboto, sans-serif;
+    text-transform: none !important;
+  }
+
+  .text-body-1 {
+    font-size: 1rem !important;
+    font-weight: 400;
+    line-height: 1.5;
+    letter-spacing: 0.03125em !important;
+    font-family: Roboto, sans-serif;
+    text-transform: none !important;
+  }
+
+  .text-body-2 {
+    font-size: 0.875rem !important;
+    font-weight: 400;
+    line-height: 1.425;
+    letter-spacing: 0.0178571429em !important;
+    font-family: Roboto, sans-serif;
+    text-transform: none !important;
+  }
+
+  .text-button {
+    font-size: 0.875rem !important;
+    font-weight: 500;
+    line-height: 2.6;
+    letter-spacing: 0.0892857143em !important;
+    font-family: Roboto, sans-serif;
+    text-transform: uppercase !important;
+  }
+
+  .text-caption {
+    font-size: 0.75rem !important;
+    font-weight: 400;
+    line-height: 1.667;
+    letter-spacing: 0.0333333333em !important;
+    font-family: Roboto, sans-serif;
+    text-transform: none !important;
+  }
+
+  .text-overline {
+    font-size: 0.75rem !important;
+    font-weight: 500;
+    line-height: 2.667;
+    letter-spacing: 0.1666666667em !important;
+    font-family: Roboto, sans-serif;
+    text-transform: uppercase !important;
+  }
 }
 
 /* ---------------------------------------------------------------------------
- * v-container: v2 패딩 12px 고정 (v3: 16px) — 페이지 전체 여백 격차
+ * v3 그리드 복원 — v4는 CSS gap 기반(v-row 음수 마진·v-col 패딩 없음).
+ * Vuetify 공식 getting-started/grid-legacy-mode 문서 스니펫 그대로
+ * (v-row 음수 마진 -gap/2·v-col 패딩 gap/2·연속 v-row 상단 마진 = v3 값:
+ *  기본 12px·dense 4px·no-gutters 0).
  * ------------------------------------------------------------------------- */
-.v-application .v-container {
-  padding: 12px;
+@layer vuetify-overrides {
+  .v-row {
+    gap: unset;
+    margin: calc(var(--v-col-gap-y) * -0.5) calc(var(--v-col-gap-x) * -0.5);
+  }
+
+  .v-row + .v-row {
+    margin-top: calc(var(--v-col-gap-y) * 0.5);
+  }
+
+  .v-col {
+    padding: calc(var(--v-col-gap-y) * 0.5) calc(var(--v-col-gap-x) * 0.5);
+    flex-basis: var(
+        --v-col-is-size,
+        calc(100% * var(--v-col-size) / var(--v-col-size-columns))
+      )
+      var(--v-col-is-auto, auto) var(--v-col-is-grow, 0);
+  }
+
+  .v-col:where([class*='v-col--offset-']) {
+    margin-inline-start: calc(
+      100% * var(--v-col-offset) / var(--v-col-size-columns)
+    );
+  }
 }
 
 /* ---------------------------------------------------------------------------
- * 툴바 컨텐츠 패딩: v2는 4px 16px — v3는 컨텐츠 패딩이 없어 로고·우측 버튼이
- * 가장자리에 붙는다. v3의 first/last v-btn 4px 마진은 제거하고 v2의 아이콘
- * 버튼 음수 마진(-12px) 규칙을 복원한다.
+ * Vuetify 4 기타 격차 복원 (v3 빌드 대비 computed style 기계 대조 실측)
  * ------------------------------------------------------------------------- */
-.v-application .v-toolbar__content {
-  padding: 4px 16px;
+@layer vuetify-overrides {
+  /* v-container fill-height: v4는 세로 중앙 정렬을 하지 않는다 (공식
+     upgrade-guide 명시) — 404 페이지 중앙 배치 원인. v3 규칙 복원 */
+  .v-container.fill-height {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  /* 버튼 상태 오버레이: v3는 버튼 모서리를 상속(border-radius: inherit) */
+  .v-btn__overlay {
+    border-radius: inherit;
+  }
+
+  /* 그림자: v4는 MD3 2겹·0~5단계 그림자 + 컴포넌트 기본 단계도 바뀌었다
+     (버튼 v3 2단계 → v4 1단계 등). Sass 맵으로는 v3 3겹 그림자를 만들 수
+     없어 이 사이트가 쓰는 컴포넌트의 v3 규칙을 원문 값으로 복원한다. */
+  .v-btn--variant-elevated {
+    box-shadow:
+      0 3px 1px -2px rgba(0, 0, 0, 0.2),
+      0 2px 2px 0 rgba(0, 0, 0, 0.14),
+      0 1px 5px 0 rgba(0, 0, 0, 0.12);
+  }
+
+  .v-btn--elevated:hover,
+  .v-btn--elevated:focus {
+    box-shadow:
+      0 2px 4px -1px rgba(0, 0, 0, 0.2),
+      0 4px 5px 0 rgba(0, 0, 0, 0.14),
+      0 1px 10px 0 rgba(0, 0, 0, 0.12);
+  }
+
+  .v-btn--elevated:active {
+    box-shadow:
+      0 5px 5px -3px rgba(0, 0, 0, 0.2),
+      0 8px 10px 1px rgba(0, 0, 0, 0.14),
+      0 3px 14px 2px rgba(0, 0, 0, 0.12);
+  }
+
+  .v-btn--disabled.v-btn--variant-elevated,
+  .v-btn--flat {
+    box-shadow: none;
+  }
+
+  /* 툴바(v-app-bar) v3 4단계 */
+  .v-app-bar.v-toolbar:not(.v-toolbar--flat) {
+    box-shadow:
+      0 2px 4px -1px rgba(0, 0, 0, 0.2),
+      0 4px 5px 0 rgba(0, 0, 0, 0.14),
+      0 1px 10px 0 rgba(0, 0, 0, 0.12);
+  }
+
+  /* 메뉴 팝업(언어 선택 등) v3 8단계 */
+  .v-menu > .v-overlay__content > .v-card,
+  .v-menu > .v-overlay__content > .v-sheet,
+  .v-menu > .v-overlay__content > .v-list {
+    box-shadow:
+      0 5px 5px -3px rgba(0, 0, 0, 0.2),
+      0 8px 10px 1px rgba(0, 0, 0, 0.14),
+      0 3px 14px 2px rgba(0, 0, 0, 0.12);
+  }
 }
 
-.v-application .v-toolbar__content > .v-btn:first-child {
-  margin-inline-start: 0;
+/* elevation-N 유틸리티: v3(MD2) 그림자 — 공식 elevation-migration 문서의
+   "Legacy MD2 Elevation Shadows" 값. 사용처의 단계만 둔다 (elevation="0" —
+   WorkExperience, elevation="5" — Portfolio 카드). 다른 단계를 쓰게 되면 같은
+   문서 값으로 추가한다. v4 유틸리티와 같은 레이어 + !important (v3 동작) */
+@layer vuetify-utilities.helpers {
+  .elevation-0 {
+    box-shadow: none !important;
+  }
+
+  .elevation-5 {
+    box-shadow:
+      0 3px 5px -1px rgba(0, 0, 0, 0.2),
+      0 5px 8px 0 rgba(0, 0, 0, 0.14),
+      0 1px 14px 0 rgba(0, 0, 0, 0.12) !important;
+  }
 }
 
-.v-application .v-toolbar__content > .v-btn:last-child {
-  margin-inline-end: 0;
-}
+/* v2 외형 호환 규칙 본문 — vuetify-overrides 레이어 (위 주석 참조) */
+@layer vuetify-overrides {
+  /* v2 문단 기본 여백 — v3 리셋은 p 마진 0 (v2: .v-application p { margin-bottom: 16px }) */
+  .v-application p {
+    margin-bottom: 16px;
+  }
 
-.v-application .v-toolbar__content > .v-btn.v-btn--icon:first-child {
-  margin-inline-start: -12px;
-}
+  /* ---------------------------------------------------------------------------
+   * v-card-title: v2는 여러 줄 줄바꿈(flex wrap + word-break) + 패딩 16px,
+   * v3는 한 줄 말줄임(nowrap + ellipsis) + 패딩 8px 16px + line-height 1.6.
+   * 포트폴리오 카드 타이틀(이미지 오버레이 포함)·About 카드 타이틀 격차의 직접 원인.
+   * ------------------------------------------------------------------------- */
+  .v-application .v-card-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    hyphens: none;
+    word-break: break-all;
+    line-height: 2rem;
+    padding: 16px;
+  }
 
-.v-application .v-toolbar__content > .v-btn.v-btn--icon:last-child {
-  margin-inline-end: -12px;
-}
+  /* v-card-text: v2 행간 1.375rem·자간 .00714em (v3: 행간 상속·자간 .01785em) */
+  .v-application .v-card-text {
+    line-height: 1.375rem;
+    letter-spacing: 0.0071428571em;
+  }
 
-/* ---------------------------------------------------------------------------
- * 다크 테마 표면 색: v2 고정값 복원
- * - outlined 카드: v3는 배경 투명 — v2는 sheet 배경(#1E1E1E) + 고정 테두리
- *   (rgba(255,255,255,.12)). 홈 카드(About·SkillSet·Skills)가 투명해진 원인.
- * - footer: v2 #272727 (v3는 surface 상속)
- * - divider: v2 고정 rgba(255,255,255,.12) — v3는 currentColor + opacity 조합
- * ------------------------------------------------------------------------- */
-.v-theme--dark .v-card--variant-outlined {
-  background: #1e1e1e;
-  border-color: rgba(255, 255, 255, 0.12);
-}
+  /* ---------------------------------------------------------------------------
+   * v-container: v2 패딩 12px 고정 (v3: 16px) — 페이지 전체 여백 격차
+   * ------------------------------------------------------------------------- */
+  .v-application .v-container {
+    padding: 12px;
+  }
 
-.v-theme--dark .v-footer {
-  background-color: #272727;
-}
+  /* ---------------------------------------------------------------------------
+   * 툴바 컨텐츠 패딩: v2는 4px 16px — v3는 컨텐츠 패딩이 없어 로고·우측 버튼이
+   * 가장자리에 붙는다. v3의 first/last v-btn 4px 마진은 제거하고 v2의 아이콘
+   * 버튼 음수 마진(-12px) 규칙을 복원한다.
+   * ------------------------------------------------------------------------- */
+  .v-application .v-toolbar__content {
+    padding: 4px 16px;
+  }
 
-.v-theme--dark .v-divider {
-  border-color: rgba(255, 255, 255, 0.12) !important;
-  opacity: 1 !important;
-}
+  .v-application .v-toolbar__content > .v-btn:first-child {
+    margin-inline-start: 0;
+  }
 
-/* ---------------------------------------------------------------------------
- * v-timeline 컬럼 기하: v2는 중앙선 고정 50/50 분할(양쪽 max-width
- * calc(50% - 48px)·구분자 min-width 96px) — v3 justify-auto는 콘텐츠 크기로
- * 컬럼을 계산해 선이 중앙에서 벗어나고 긴 항목에서 폭이 불안정하다.
- * 양면(기본) 모드에만 적용 — 단면(side-end, 모바일)은 v3 기본 유지.
- * ------------------------------------------------------------------------- */
-.v-timeline--vertical.v-timeline--justify-auto:not(.v-timeline--side-end):not(
-    .v-timeline--side-start
-  ) {
-  grid-template-columns: calc(50% - 48px) 96px calc(50% - 48px);
-}
+  .v-application .v-toolbar__content > .v-btn:last-child {
+    margin-inline-end: 0;
+  }
 
-/* ---------------------------------------------------------------------------
- * 테이블 치수: v2 행 48px·헤더 48px (v3 기본 밀도: 52px/56px) — SkillSet 표
- * ------------------------------------------------------------------------- */
-.v-table.v-table--density-default {
-  --v-table-row-height: 48px;
-  --v-table-header-height: 48px;
+  .v-application .v-toolbar__content > .v-btn.v-btn--icon:first-child {
+    margin-inline-start: -12px;
+  }
+
+  .v-application .v-toolbar__content > .v-btn.v-btn--icon:last-child {
+    margin-inline-end: -12px;
+  }
+
+  /* ---------------------------------------------------------------------------
+   * 다크 테마 표면 색: v2 고정값 복원
+   * - outlined 카드: v3는 배경 투명 — v2는 sheet 배경(#1E1E1E) + 고정 테두리
+   *   (rgba(255,255,255,.12)). 홈 카드(About·SkillSet·Skills)가 투명해진 원인.
+   * - footer: v2 #272727 (v3는 surface 상속)
+   * - divider: v2 고정 rgba(255,255,255,.12) — v3는 currentColor + opacity 조합
+   * ------------------------------------------------------------------------- */
+  .v-theme--dark .v-card--variant-outlined {
+    background: #1e1e1e;
+    border-color: rgba(255, 255, 255, 0.12);
+  }
+
+  .v-theme--dark .v-footer {
+    background-color: #272727;
+  }
+
+  .v-theme--dark .v-divider {
+    border-color: rgba(255, 255, 255, 0.12) !important;
+    opacity: 1 !important;
+  }
+
+  /* ---------------------------------------------------------------------------
+   * v-timeline 컬럼 기하: v2는 중앙선 고정 50/50 분할(양쪽 max-width
+   * calc(50% - 48px)·구분자 min-width 96px) — v3 justify-auto는 콘텐츠 크기로
+   * 컬럼을 계산해 선이 중앙에서 벗어나고 긴 항목에서 폭이 불안정하다.
+   * 양면(기본) 모드에만 적용 — 단면(side-end, 모바일)은 v3 기본 유지.
+   * ------------------------------------------------------------------------- */
+  .v-timeline--vertical.v-timeline--justify-auto:not(.v-timeline--side-end):not(
+      .v-timeline--side-start
+    ) {
+    grid-template-columns: calc(50% - 48px) 96px calc(50% - 48px);
+  }
+
+  /* ---------------------------------------------------------------------------
+   * 테이블 치수: v2 행 48px·헤더 48px (v3 기본 밀도: 52px/56px) — SkillSet 표
+   * ------------------------------------------------------------------------- */
+  .v-table.v-table--density-default {
+    --v-table-row-height: 48px;
+    --v-table-header-height: 48px;
+  }
 }

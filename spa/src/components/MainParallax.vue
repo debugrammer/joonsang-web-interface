@@ -22,7 +22,10 @@
     </v-col>
     <v-col cols="12" class="my-3 mx-3">
       <v-row align="center" justify="center">
-        <div class="text-subtitle-1" v-text="$t('index.mainParallax.quote')"></div>
+        <div
+          class="text-subtitle-1"
+          v-text="$t('index.mainParallax.quote')"
+        ></div>
       </v-row>
     </v-col>
   </v-row>

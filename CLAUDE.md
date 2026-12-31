@@ -9,7 +9,8 @@ Vue 3 + Vite SPA(`spa/`)와 Express standalone 서버(`server/standalone.js`)로
 
 2.0.0에서 Nuxt 2 SSR → Vue 3 SPA 마이그레이션을 완료했다 (admin-web-interface의
 AUTH-4906 마이그레이션과 동일한 구조). 구 Nuxt 2 코드는 git history에 있다
-(2.0.0 이전 커밋).
+(2.0.0 이전 커밋). 2.1.0에서 전체 의존성을 최신 메이저로 올렸다 (Vite 8·
+Vuetify 4·Pinia 4·vue-router 5·Express 5·ESLint 10 — 화면은 v3 기준 1:1 유지).
 
 **중요:** 이 프로젝트의 원본 코드는 모두 소유자가 직접 작성했다. AI 작업 시
 기존 화면·콘텐츠·URL 구조를 임의로 바꾸지 말고 1:1 보존을 기본으로 한다.
@@ -43,7 +44,8 @@ npx eslint server ecosystem.config.js eslint.config.js   # 서버 정적 분석
 npm --prefix spa run lint                                # SPA 정적 분석
 npm --prefix spa run build-dev                           # SPA 빌드 검증
 
-# 배포 (서버에서 실행 — 서버 Node가 vite 빌드 가능해야 함: Node 20.19+/22.12+)
+# 배포 (서버에서 실행 — 기준 런타임 Node 26. 최소: Vite 8 20.19+/22.12+,
+#       ESLint 10 20.19+/22.13+/24+, vue-i18n 11.7 22+)
 pm2 delete joonsang-web
 git pull
 npm run deploy
@@ -56,14 +58,14 @@ npm run deploy
 
 | 분류        | 기술                                                        |
 |-----------|-----------------------------------------------------------|
-| **프레임워크** | Vue 3.5 (SPA, `spa/`) + Vite 7.3                          |
-| **UI**    | Vuetify 3 (다크 테마), Material Design Icons (@mdi/font)      |
-| **상태 관리** | Pinia 3 (정적 데이터 스토어 5종)                                  |
-| **라우팅**   | vue-router 4 (명시 라우트 + 로케일 프리픽스)                        |
+| **프레임워크** | Vue 3.5 (SPA, `spa/`) + Vite 8 (rolldown)                  |
+| **UI**    | Vuetify 4 (다크 테마, v3 외형 복원), Material Design Icons (@mdi/font) |
+| **상태 관리** | Pinia 4 (정적 데이터 스토어 5종, `@vue/devtools-api` 피어 필수)        |
+| **라우팅**   | vue-router 5 (명시 라우트 + 로케일 프리픽스)                        |
 | **i18n**  | vue-i18n 11 (`legacy: false` + `globalInjection` — 템플릿 `$t` 사용) |
 | **차트**    | chart.js 4 + vue-chartjs 5 (레이더 차트)                       |
 | **날짜**    | dayjs (구 @nuxtjs/moment 대체 — 포맷·월 차이 계산만 필요)            |
-| **서버**    | Express.js 4 (`server/standalone.js` — SPA 정적 서빙 전용)      |
+| **서버**    | Express.js 5 (`server/standalone.js` — SPA 정적 서빙 전용)      |
 | **분석**    | Google Analytics 4 gtag.js 직접 로드 (`spa/src/plugins/gtag.js`) |
 | **로깅**    | consola                                                    |
 
@@ -122,15 +124,18 @@ joonsang-web-interface/
 │   │   ├── i18n/index.js      # vue-i18n 구성 (kr 기본·en)
 │   │   ├── locales/           # kr.json · en.json (구 locales/ 이동)
 │   │   ├── plugins/gtag.js    # GA4 로더
-│   │   ├── styles/vuetify2-compat.css  # Vuetify 2 외형 호환 (dist CSS 실측 대조)
+│   │   ├── styles/vuetify2-compat.css  # Vuetify 2·3 외형 호환 (dist CSS 실측 대조)
+│   │   ├── styles/settings.scss        # Vuetify Sass 설정 (v3 브레이크포인트·
+│   │   │                               #   컴포넌트 타이포 — vite configFile)
+│   │   ├── styles/_typography-md2.scss # MD2 타이포 값 (settings.scss가 참조)
 │   │   ├── env.js             # __APP_ENV__ 접근자
 │   │   ├── main.js            # 앱 부트스트랩 (Pinia·router·i18n·Vuetify·테마)
 │   │   └── App.vue
 │   ├── public/                # 정적 자산 (구 static/ 이동 — favicon·logo·portfolio·error)
 │   ├── dist/                  # 빌드 산출물 (gitignore)
 │   ├── index.html             # SPA 엔트리 (폰트 로드·다크 배경·기본 meta)
-│   ├── vite.config.js         # 빌드·환경 주입 설정
-│   ├── eslint.config.js       # eslint 9 flat + vue3 권장
+│   ├── vite.config.js         # 빌드·환경 주입·청크 분할(rolldown codeSplitting)
+│   ├── eslint.config.js       # eslint 10 flat + vue3 권장
 │   └── package.json
 ├── docs/                       # 작업 관리 문서 (git 추적)
 │   ├── WORKLOG.md             # 작업 일지 — 세션 단위 기록
@@ -209,6 +214,35 @@ computed: {
   타임라인 50/50 기하, 다크 표면·구분선 색, 테이블 행 높이 등)는 **페이지 개별
   수정이 아니라 이 파일에서 전역 복원**한다. 모든 값은 vuetify@2.7.2 vs 설치
   v3 dist CSS 기계 대조 실측 기반 — 새 격차 발견 시 같은 방식으로 실측 후 추가.
+- **Vuetify 4 레이어 규칙** (2.1.0 — v3 외형 1:1 복원 구조):
+  - v4는 CSS 캐스케이드 레이어 상시 사용. 순서는 `spa/index.html` 인라인
+    `<style>`이 **모든 스타일시트보다 먼저 선언**한다 (번들 청크 순서상
+    vendor.css의 컴포넌트 레이어가 코어 레이어보다 먼저 등장해 순서가 뒤집히는
+    것을 방지 — 이 선언을 지우거나 뒤로 옮기지 말 것).
+  - compat.css 배치: v3 리셋 복원 → `vuetify-core.reset`, v3 타이포 클래스
+    (`text-h5` 등 — v4에 없음) → `vuetify-core.base`(v3처럼 크기·자간만
+    !important로 이기고 굵기·행간은 컴포넌트에 짐), 그리드 legacy·외형 복원 →
+    `vuetify-overrides`(컴포넌트 < compat < 유틸리티 = v3 우선순위),
+    `elevation-N` → `vuetify-utilities.helpers`.
+  - **레이어 밖(unlayered) CSS는 유틸리티 클래스(pa-0 등)까지 이긴다** — 전역
+    호환 규칙을 레이어 밖에 추가하지 말 것. 컴포넌트 scoped 스타일도 레이어
+    밖이라 같은 요소의 유틸리티 클래스보다 우선한다(v3와 반대).
+  - Sass 설정(`styles/settings.scss`, vite-plugin-vuetify `styles.configFile`):
+    v3 브레이크포인트(md 960·lg 1280·xl 1920·xxl 2560 — `main.js`
+    display.thresholds와 항상 같은 값), 버튼 대문자·자간, 카드·리스트·테이블
+    MD2 타이포. 타이포 **유틸리티 클래스는 여기서 생성하지 않는다**(유틸리티
+    레이어에 생기면 컴포넌트 행간까지 이김 — compat.css 담당).
+  - 검증 방식: v3(또는 직전) 빌드를 보관해 두고 4페이지 × 4폭(1440·1100·800·
+    400)의 computed style·박스 좌표를 덤프해 기계 비교 (2.1.0 결과: 텍스트·박스
+    차이 0).
+- **Vuetify 3 → 4 변환** (새 코드도 이 기준):
+  - MD2 타이포 클래스명(`text-h5` 등)은 그대로 쓴다 (compat.css가 v3 값 제공).
+    MD3 이름(`text-headline-small` 등)과 섞지 말 것.
+  - `v-rating`: v4는 `size`로 아이콘까지 축소 → v3 크기는 `icon-size` 명시
+    (Skills.vue `size="14" icon-size="21"`).
+  - `v-row`의 `dense`·`align`·`justify` props, `v-col`의 `order`·`align-self`는
+    공식 가이드상 클래스(`align-center` 등)로 이전 대상. 4.4에서는 props도 여전히
+    동작(실측 — 기존 6곳 유지) — 신규 코드는 클래스 사용.
 - **Vuetify 2 → 3 주요 변환** (새 코드도 이 기준을 따른다):
   - `v-layout`/`v-flex xs12 lg4` → `v-row`/`v-col cols="12" lg="4"`
   - `outlined`·`text` props → `variant="outlined"`·`variant="text"`
@@ -251,7 +285,11 @@ computed: {
   `ecosystem.config.js`).
 - 절차: 서버에서 `pm2 delete joonsang-web` → `git pull` → `npm run deploy`.
 - `npm run deploy` = `npm install` + `spa-build-prod`(서버에서 vite 빌드) +
-  `pm2 start`. **서버 Node가 Vite 7 요구사항(20.19+/22.12+)을 충족해야 한다.**
+  `pm2 start`. **기준 런타임은 Node 26** (최소 요구: Vite 8 20.19+/22.12+,
+  ESLint 10 20.19+/22.13+/24+, vue-i18n 11.7 22+).
+- package-lock.json은 gitignore — 서버 `npm install`이 package.json 범위 내
+  최신으로 해석한다. **sass-embedded는 `^1`로 고정** (Vite 8 peer가
+  `^1.70.0` — 2.x는 범위 밖).
 - `spa/dist`는 커밋하지 않는다 (gitignore `dist`) — 배포 서버에서 빌드한다.
 - app.env.{development,production}.json은 gitignore — 서버에 직접 배치되어 있다.
 

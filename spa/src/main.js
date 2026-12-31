@@ -13,6 +13,11 @@ import i18n from './i18n/index.js'
 import { installGtag } from './plugins/gtag.js'
 
 const vuetify = createVuetify({
+  // v3 브레이크포인트 복원 (Vuetify 4 기본: md 840·lg 1145·xl 1545·xxl 2138) —
+  // $vuetify.display 판정용. CSS 측은 styles/settings.scss $grid-breakpoints
+  display: {
+    thresholds: { xs: 0, sm: 600, md: 960, lg: 1280, xl: 1920, xxl: 2560 }
+  },
   theme: {
     // Nuxt 원본(nuxt.config.js vuetify.theme)의 다크 테마 색상 1:1 보존
     defaultTheme: 'dark',

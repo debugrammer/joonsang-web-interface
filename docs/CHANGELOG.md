@@ -4,6 +4,37 @@
 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를 따르고,
 버전은 [Semantic Versioning](https://semver.org/lang/ko/)을 따른다.
 
+## [2.1.0] - 2026-12-31
+
+### Changed
+
+- **전체 의존성 최신화** (기준 런타임 Node 26 — 화면은 v3 기준 1:1 유지).
+  - SPA: Vite 7.3 → **8.4** (rolldown), Vuetify 3.12 → **4.4**, Pinia 3 → **4.1**
+    (+ 피어 `@vue/devtools-api` 8), vue-router 4.6 → **5.7**, vue 3.5.48,
+    vue-i18n 11.7, chart.js 4.6, vue-chartjs 5.3.7, dayjs 1.11.23,
+    @vitejs/plugin-vue 6.1, vite-plugin-vuetify 2.1.3, eslint-plugin-vue 10.14,
+    sass-embedded 1.109 (Vite 8 peer `^1.70` — 2.x 제외)
+  - 서버/도구: Express 4 → **5.3**, ESLint 9 → **10**, @eslint/js 10,
+    globals 17, cross-env 7 → 10, Prettier 2 → 3, nodemon 3.1.15
+  - 전이 의존성 취약점 정리 (cross-spawn·semver — `npm audit` 0건)
+- **Vite 8 대응**: `build.rollupOptions`·`manualChunks`(deprecated) →
+  `build.rolldownOptions` + `codeSplitting.groups` (vendor-vue·vendor-chart·
+  vendor). vue 코어를 최우선 그룹으로 분리해 vendor-chart가 의존성 재귀
+  수집으로 vue를 끌어가지 않게 함.
+- **Vuetify 4 외형 복원** (v3 빌드 대비 4페이지 × 4폭 computed style·박스 기계
+  대조 — 텍스트·박스 차이 0):
+  - 캐스케이드 레이어 순서를 `index.html` 인라인으로 선 선언 (번들 청크 순서로
+    컴포넌트 레이어가 코어보다 먼저 등장해 순서가 뒤집히던 문제 방지)
+  - `vuetify2-compat.css`를 레이어 구조로 재배치 + v3 리셋·MD2 타이포 클래스
+    (`text-h5`·`text-subtitle-1`·`text-overline` — v4에 없음)·legacy 그리드
+    (v-row 음수 마진/v-col 패딩)·v3 그림자·`fill-height` 중앙 정렬·버튼
+    오버레이 모서리 복원
+  - `styles/settings.scss`(vite-plugin-vuetify configFile): v3 브레이크포인트
+    (md 960·lg 1280·xl 1920·xxl 2560, JS display.thresholds 동일)·버튼 대문자·
+    카드/리스트/테이블 MD2 타이포
+  - `v-rating`: v4가 `size`로 아이콘까지 축소 → `icon-size="21"`로 v3 크기 유지
+- Prettier 3 포맷 반영 (MainParallax·NotFound — 동작 무변경).
+
 ## [2.0.2] - 2026-08-03
 
 ### Fixed

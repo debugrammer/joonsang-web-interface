@@ -27,6 +27,7 @@
                 :model-value="item.level"
                 length="10"
                 size="14"
+                icon-size="21"
                 density="compact"
                 color="accent"
                 active-color="primary"

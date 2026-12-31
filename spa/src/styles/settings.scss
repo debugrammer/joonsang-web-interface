@@ -1,0 +1,70 @@
+// Vuetify Sass 설정 — vite-plugin-vuetify styles.configFile로 주입된다
+// (vuetify/styles·컴포넌트 CSS가 이 설정으로 컴파일된다).
+//
+// Vuetify 4는 MD3 기본값(타이포·브레이크포인트·버튼)으로 바뀌었다. 화면 1:1
+// 보존을 위해 v3(=MD2) 값을 복원한다. 근거: Vuetify 공식 upgrade-guide·
+// typography-migration 문서 + v3 빌드 대비 computed style 기계 대조.
+@use 'sass:map';
+@use './typography-md2' as *;
+@use 'vuetify/settings' with (
+  // v3 브레이크포인트 (v4: md 840·lg 1145·xl 1545·xxl 2138).
+  // 컨테이너 max-width는 이 값에서 파생되어 v3와 같아진다(900/1200/1800/2400).
+  // JS 측 display thresholds는 main.js에서 같은 값으로 맞춘다.
+  $grid-breakpoints: (
+    'xs': 0,
+    'sm': 600px,
+    'md': 960px,
+    'lg': 1280px,
+    'xl': 1920px,
+    'xxl': 2560px
+  ),
+  // MD2 타이포 유틸리티 클래스(text-h5 등)는 여기서 생성하지 않는다 — v4
+  // 유틸리티 레이어에 생성되면 컴포넌트보다 항상 우선해, v3에서 컴포넌트에
+  // 지던 font-weight·line-height까지 이겨버린다 (v-list-item-title.text-h5
+  // 행간 36px→32px 실측). vuetify2-compat.css에서 v3 원문 값으로 정의한다.
+  // 컴포넌트 타이포를 MD2 값으로 (공식 typography-migration 매핑 중 이 사이트가
+  // 쓰는 컴포넌트: 버튼·칩·카드·리스트·테이블)
+  $button-font-size: map.get($typography, 'button', 'size'),
+  $button-font-weight: map.get($typography, 'button', 'weight'),
+  $button-text-letter-spacing: map.get($typography, 'button', 'letter-spacing'),
+  $button-text-transform: map.get($typography, 'button', 'text-transform'),
+  $icon-btn-font-size: map.get($typography, 'button', 'size'),
+  $icon-btn-font-weight: map.get($typography, 'button', 'weight'),
+  $chip-font-size: map.get($typography, 'button', 'size'),
+  $card-title-font-size: map.get($typography, 'h6', 'size'),
+  $card-title-font-weight: map.get($typography, 'h6', 'weight'),
+  $card-title-letter-spacing: map.get($typography, 'h6', 'letter-spacing'),
+  $card-title-line-height: map.get($typography, 'h6', 'line-height'),
+  $card-subtitle-font-size: map.get($typography, 'body-2', 'size'),
+  $card-subtitle-font-weight: map.get($typography, 'body-2', 'weight'),
+  $card-subtitle-letter-spacing: map.get(
+      $typography,
+      'body-2',
+      'letter-spacing'
+    ),
+  $card-subtitle-line-height: map.get($typography, 'body-2', 'line-height'),
+  $card-text-font-size: map.get($typography, 'body-2', 'size'),
+  $card-text-font-weight: map.get($typography, 'body-2', 'weight'),
+  $card-text-letter-spacing: map.get($typography, 'body-2', 'letter-spacing'),
+  $card-text-line-height: map.get($typography, 'body-2', 'line-height'),
+  $card-text-text-transform: map.get($typography, 'body-2', 'text-transform'),
+  $list-item-subtitle-font-size: map.get($typography, 'body-2', 'size'),
+  $list-item-subtitle-font-weight: map.get($typography, 'body-2', 'weight'),
+  $list-item-subtitle-letter-spacing: map.get(
+      $typography,
+      'body-2',
+      'letter-spacing'
+    ),
+  $list-item-title-font-size: map.get($typography, 'body-1', 'size'),
+  $list-item-title-font-weight: map.get($typography, 'body-1', 'weight'),
+  $list-item-title-letter-spacing: map.get(
+      $typography,
+      'subtitle-1',
+      'letter-spacing'
+    ),
+  $list-item-title-line-height: map.get($typography, 'body-1', 'line-height'),
+  $breadcrumbs-item-icon-font-size: map.get($typography, 'body-1', 'size'),
+  $breadcrumbs-line-height: map.get($typography, 'subtitle-2', 'line-height'),
+  $table-header-font-size: map.get($typography, 'caption', 'size'),
+  $table-font-size: map.get($typography, 'body-2', 'size')
+);

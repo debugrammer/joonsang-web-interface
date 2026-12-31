@@ -1,4 +1,4 @@
-// SPA ESLint — eslint 9 flat config + Vue 3 권장 규칙.
+// SPA ESLint — eslint 10 flat config + Vue 3 권장 규칙.
 import js from '@eslint/js'
 import pluginVue from 'eslint-plugin-vue'
 import prettierConfig from 'eslint-config-prettier'
